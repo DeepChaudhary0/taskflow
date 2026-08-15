@@ -1,5 +1,6 @@
 """
 TaskFlow backend entry point.
+Author: Deep Chaudhary (c) 2026. All Rights Reserved.
 
 Run with:
     uvicorn main:app --reload --port 8000

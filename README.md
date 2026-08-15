@@ -1,5 +1,8 @@
 # TaskFlow
 
+**Author:** Deep Chaudhary ([@DeepChaudhary0](https://github.com/DeepChaudhary0))
+**© 2026 Deep Chaudhary. All Rights Reserved.** See [LICENSE](./LICENSE).
+
 An AI-assisted task and project management platform for a small dark-store
 engineering pod: a vanilla HTML/CSS/JS dashboard backed by a FastAPI +
 SQLAlchemy + Pydantic service, a hand-rolled sorting/search engine, and a

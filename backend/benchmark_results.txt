@@ -1,0 +1,22 @@
+TaskFlow Algorithm Benchmark Results
+==================================================
+
+N = 10 records
+  Insertion sort : 32 comparisons, 0.009 ms
+  Binary search  : 3 comparisons, 0.003 ms (found index 5)
+  Linear search  : 8 comparisons, 0.002 ms (found index 7)
+
+N = 500 records
+  Insertion sort : 62630 comparisons, 5.815 ms
+  Binary search  : 8 comparisons, 0.008 ms (found index 250)
+  Linear search  : 360 comparisons, 0.019 ms (found index 359)
+
+N = 3000 records
+  Insertion sort : 2296414 comparisons, 259.294 ms
+  Binary search  : 11 comparisons, 0.011 ms (found index 1500)
+  Linear search  : 2479 comparisons, 0.229 ms (found index 2478)
+
+Complexity notes:
+  Insertion sort: O(n^2) comparisons in the average/worst case.
+  Binary search:  O(log n) comparisons (requires sorted input).
+  Linear search:  O(n) comparisons in the worst case.

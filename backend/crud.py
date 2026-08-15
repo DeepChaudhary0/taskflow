@@ -61,6 +61,21 @@ def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     return db_task
 
 
+def create_task_from_parsed(
+    db: Session, parsed: schemas.QuickAddParsed, project_id: int
+) -> models.Task:
+    db_task = models.Task(
+        title=parsed.title,
+        priority=parsed.priority,
+        due_date=parsed.due_date_hint,
+        project_id=project_id,
+    )
+    db.add(db_task)
+    db.commit()
+    db.refresh(db_task)
+    return db_task
+
+
 def get_tasks(db: Session):
     return db.query(models.Task).order_by(models.Task.id).all()
 

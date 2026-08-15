@@ -11,12 +11,14 @@ from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import crud
 import models
 import schemas
+from ai_parser import parse_task_description
 from algorithms import binary_search, insertion_sort, linear_search
 from database import Base, SessionLocal, engine
 from dependencies import get_db
@@ -37,7 +39,6 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept"],
 )
-
 
 PRIORITY_RANK = {"low": 1, "medium": 2, "high": 3}
 
@@ -67,8 +68,8 @@ def _task_record(task: models.Task) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Tasks — /search is declared before /tasks/{task_id} so it isn't swallowed
-# by the dynamic path parameter.
+# Tasks — static sub-paths (/search, /quick-add) are declared before the
+# dynamic /tasks/{task_id} routes so they aren't swallowed by it.
 # ---------------------------------------------------------------------------
 
 @app.get("/tasks/search", response_model=schemas.TaskOut)
@@ -94,6 +95,32 @@ def search_tasks(
     task = crud.get_task(db, index[found_at]["id"])
     return crud.task_to_out(task)
 
+
+@app.post("/tasks/quick-add", response_model=schemas.TaskOut, status_code=201)
+def quick_add_task(payload: schemas.QuickAddCreate, db: Session = Depends(get_db)):
+    project = crud.get_project(db, payload.project_id)
+    if project is None:
+        # Quick Add treats a dangling project_id as a validation failure
+        # (422), unlike the plain task-CRUD routes which 404 on a missing
+        # resource — this matches the spec's quick-add acceptance criteria.
+        raise HTTPException(
+            status_code=422,
+            detail=f"project_id {payload.project_id} does not reference an existing project",
+        )
+
+    parsed_raw = parse_task_description(payload.description)
+    try:
+        parsed = schemas.QuickAddParsed(**parsed_raw)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    task = crud.create_task_from_parsed(db, parsed, payload.project_id)
+    return crud.task_to_out(task)
+
+
+# ---------------------------------------------------------------------------
+# Tasks — collection and item routes
+# ---------------------------------------------------------------------------
 
 @app.get("/tasks", response_model=list[schemas.TaskOut])
 def list_tasks(

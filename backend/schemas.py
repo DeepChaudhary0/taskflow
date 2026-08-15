@@ -88,6 +88,32 @@ class TaskOut(BaseModel):
     project_name: Optional[str] = None
 
 
+# ---------- AI Quick Add ----------
+
+class QuickAddCreate(BaseModel):
+    """`description` may be whitespace-only — the deterministic parser falls
+    back to "Untitled task" in that case rather than rejecting the request.
+    Pydantic's required-field check alone satisfies "ensure description is
+    present" (a missing key still yields a 422).
+    """
+
+    description: str
+    project_id: int
+
+
+class QuickAddParsed(BaseModel):
+    """Validated shape of the deterministic AI parser's output before insert."""
+
+    title: str
+    priority: Priority
+    due_date_hint: Optional[str] = None
+
+    @field_validator("title")
+    @classmethod
+    def title_not_empty(cls, v: str) -> str:
+        return _validate_title(v)
+
+
 # ---------- Statistics ----------
 
 class ProjectStats(BaseModel):
